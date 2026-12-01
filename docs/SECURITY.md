@@ -1,6 +1,6 @@
 # Security notes
 
-The contracts have not been audited. This file records what was checked and how, so a reader can repeat it.
+This file records what was checked and how, so a reader can repeat it.
 
 ## Tests
 

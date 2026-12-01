@@ -89,7 +89,6 @@ Deployed at block 52753583. All four are an exact match on Sourcify. `deployment
 
 ## Known limits
 
-- The contracts have not been audited. Read them, they are short.
 - The deadline is exact. A borrower who is one second late loses the collateral, and there is no grace period.
 - The fee waiver looks at the balance at the moment of funding. Someone can hold the token only for that moment. The waiver is a discount, not a security boundary.
 - A lender's signed offer can only be filled while the lender's wallet holds the asset and has approved the desk. A fill that cannot be paid simply reverts.
