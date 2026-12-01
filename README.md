@@ -76,6 +76,17 @@ HYPEREVM_RPC_URL=https://rpc.hyperliquid.xyz/evm \
 
 `script/Deploy.s.sol` deploys the timelock, the note, the desk and the market in that order. The note is given the desk's address before the desk exists, so the two point at each other without any setter. The desk is larger than a standard 3M gas HyperEVM block allows for a deployment, so it is deployed in a large block.
 
+## Deployment (HyperEVM, chain 999)
+
+| Contract | Address |
+| --- | --- |
+| LienDesk | `0x6D27d50992589056D98acEf39E403Aa09fD95606` |
+| LienNote | `0xE8e47E9362AAF926eA384F88e34aC3F6281Eb586` |
+| LienNoteMarket | `0x11F7369A98538D92bc9659B63D8AE24dC1bA18dC` |
+| TimelockController (24 hour delay) | `0x1ebfE8774fc4B2fBeC8454101a8e5574dF825ae9` |
+
+Deployed at block 52753583. All four are an exact match on Sourcify. `deployments/hyperevm.json` holds the same data, and `docs/minitest/` holds the report of the mainnet test that was run right after deployment.
+
 ## Known limits
 
 - The contracts have not been audited. Read them, they are short.
