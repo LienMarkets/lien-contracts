@@ -1,0 +1,50 @@
+name: solana
+
+on:
+  push:
+    paths:
+      - "solana/**"
+      - ".github/workflows/solana.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: solana
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install solana-verify
+        run: cargo install solana-verify --version 0.5.2 --locked
+
+      - name: Reproducible build
+        run: |
+          solana-verify build --library-name lien
+          mkdir -p ../out
+          sudo cp target/deploy/lien.so ../out/lien.so
+          echo "program hash: $(solana-verify get-executable-hash ../out/lien.so)" | tee ../out/hashes.txt
+          echo "sha256: $(sha256sum ../out/lien.so | cut -d' ' -f1)" | tee -a ../out/hashes.txt
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Tests against the built program
+        run: |
+          npm ci
+          sudo mkdir -p target/idl && sudo cp idl/lien.json target/idl/lien.json
+          sudo chmod -R a+rX target
+          npm test
+
+      - name: Short-lived test copy (same code, second address)
+        run: |
+          solana-verify build --library-name lien -- --features testcopy
+          sudo cp target/deploy/lien.so ../out/lien_test.so
+          echo "test copy hash: $(solana-verify get-executable-hash ../out/lien_test.so)" | tee -a ../out/hashes.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lien-program
+          path: out/

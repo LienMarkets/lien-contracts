@@ -1,0 +1,22 @@
+[toolchain]
+package_manager = "npm"
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.localnet]
+lien = "HWU1NJzgh41aU8eqV8VkiEfqYseGNTdPK19jqDq8Ufjf"
+
+[programs.devnet]
+lien = "HWU1NJzgh41aU8eqV8VkiEfqYseGNTdPK19jqDq8Ufjf"
+
+[programs.mainnet]
+lien = "HWU1NJzgh41aU8eqV8VkiEfqYseGNTdPK19jqDq8Ufjf"
+
+[provider]
+cluster = "localnet"
+wallet = "~/.config/lien/solana/deployer.json"
+
+[scripts]
+test = "npx tsx --test tests/*.test.ts"

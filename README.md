@@ -1,8 +1,10 @@
 # Lien contracts
 
-Lien is a pawn desk for memecoins on HyperEVM. A borrower locks tokens and names a buyback price and a deadline. A lender funds the loan in USDC or HYPE. The borrower repays the buyback by the deadline and takes the tokens back, or the holder of the loan note keeps the tokens.
+Lien is a pawn desk for memecoins. The same contracts run on HyperEVM and on Robinhood Chain, each chain with its own deployment, its own timelock and its own escrow. A borrower locks tokens and names a buyback price and a deadline. A lender funds the loan in the chain's dollar token or its native coin (USDC or HYPE on HyperEVM, USDG or ETH on Robinhood Chain). The borrower repays the buyback by the deadline and takes the tokens back, or the holder of the loan note keeps the tokens.
 
 There is no oracle, no margin call and no liquidation. The contracts never read a price.
+
+The Solana desk is a separate native program with the same rules. Its source, tests and notes are in [`solana/`](solana/README.md).
 
 ## Contracts
 
@@ -63,7 +65,9 @@ Tokens sent to the desk by mistake are not part of either number and cannot be w
 
 Collateral can be any standard ERC-20 other than the loan asset. The desk checks that the full amount arrives, so tokens that take a cut on transfer are refused. Rebasing tokens are not supported. A broken or malicious collateral token can only affect loans that use it, because every token is accounted for separately.
 
-Loan assets are USDC and wrapped HYPE, fixed at deployment. Native HYPE is wrapped on the way in. On the way out the desk tries native HYPE when asked and falls back to wrapped HYPE if the receiver does not take it.
+Loan assets are a dollar token and the wrapped native coin, fixed at deployment: USDC and wrapped HYPE on HyperEVM, USDG and wrapped ETH on Robinhood Chain. The native coin is wrapped on the way in. On the way out the desk tries the native coin when asked and falls back to the wrapped form if the receiver does not take it. In the source the two are named `usdc` and `whype` on every chain.
+
+Some tokens can be paused or frozen by their issuer, for example the stock tokens on Robinhood Chain. The desk cannot move such a token while its issuer has it paused, so a repayment or a collection that pays it out waits until the issuer lifts the pause.
 
 ## Build and test
 
@@ -72,6 +76,16 @@ forge build
 forge test                                             # unit, fuzz and invariant tests
 HYPEREVM_RPC_URL=https://rpc.hyperliquid.xyz/evm \
   forge test --match-contract ForkTest                 # the real tokens on a fork
+```
+
+`test/ForkVet.t.sol` takes any list of tokens on any chain through a full loan on a fork, once repaid and once left to pass its deadline, and checks the balances to the last unit. Every token the site lists was put through it first:
+
+```
+VET_RPC_URL=https://rpc.mainnet.chain.robinhood.com \
+VET_STABLE=0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168 \
+VET_WRAPPED=0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73 \
+VET_TOKENS=0x0b7c6C138dc75622f4200D157b13FB93E6bD94fA \
+  forge test --match-contract ForkVetTest -vv
 ```
 
 `script/Deploy.s.sol` deploys the timelock, the note, the desk and the market in that order. The note is given the desk's address before the desk exists, so the two point at each other without any setter. The desk is larger than a standard 3M gas HyperEVM block allows for a deployment, so it is deployed in a large block.
@@ -86,6 +100,19 @@ HYPEREVM_RPC_URL=https://rpc.hyperliquid.xyz/evm \
 | TimelockController (24 hour delay) | `0x1ebfE8774fc4B2fBeC8454101a8e5574dF825ae9` |
 
 Deployed at block 52753583. All four are an exact match on Sourcify. `deployments/hyperevm.json` holds the same data, and `docs/minitest/` holds the report of the mainnet test that was run right after deployment.
+
+## Deployment (Robinhood Chain, chain 4663)
+
+| Contract | Address |
+| --- | --- |
+| LienDesk | `0x6D27d50992589056D98acEf39E403Aa09fD95606` |
+| LienNote | `0xE8e47E9362AAF926eA384F88e34aC3F6281Eb586` |
+| LienNoteMarket | `0x11F7369A98538D92bc9659B63D8AE24dC1bA18dC` |
+| TimelockController (24 hour delay) | `0x1ebfE8774fc4B2fBeC8454101a8e5574dF825ae9` |
+
+The addresses are the same as on HyperEVM because the same deployer sent the same four deployments in the same order. They are separate contracts with separate state: a loan, a note or an admin change on one chain does not exist on the other, and a signed offer names its chain, so it cannot be used on the other one.
+
+Deployed at block 127627636, with USDG as the dollar token and wrapped ETH as the wrapped native coin. All four are an exact match on Sourcify. `deployments/robinhood.json` holds the same data, and `docs/minitest/` holds the report of the mainnet test that was run right after deployment.
 
 ## Known limits
 
