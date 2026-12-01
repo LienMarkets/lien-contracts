@@ -1,0 +1,12 @@
+{
+  "programId": "HWU1NJzgh41aU8eqV8VkiEfqYseGNTdPK19jqDq8Ufjf",
+  "deploySlot": 476321218,
+  "lookupTable": "35p2q899iU2xqTHAdtGmdB4tRh5eohKGMFQPMsB12okZ",
+  "admin": "4LNqNFeTHbYAvdvP33HZCieRPGwabBUf2YVHHDfBkKG8",
+  "guardian": "4LNqNFeTHbYAvdvP33HZCieRPGwabBUf2YVHHDfBkKG8",
+  "feeRecipient": "9vcxEUGYRik5ruDSxi3AN7ub8Qxf2W6GsNy8PuWgNk8r",
+  "delay": 86400,
+  "minDuration": 86400,
+  "maxDuration": 7776000,
+  "immutable": true
+}

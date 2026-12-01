@@ -40,9 +40,9 @@ esac
 
 DEPLOYER_KEY="$KEYS/deployer.json"
 if [ "$TEST" = 1 ]; then
-  WHAT="TEST COPY"; ID="$TEST_ID"; PROGRAM_KEY="$KEYS/program-test.json"; SO="$ROOT/target/deploy/lien_test.so"; BUFFER_KEY="$KEYS/buffer-test.json"
+  WHAT="TEST COPY"; ID="$TEST_ID"; PROGRAM_KEY="$KEYS/program-test.json"; SO="${LIEN_SO:-$ROOT/target/deploy/lien_test.so}"; BUFFER_KEY="$KEYS/buffer-test.json"
 else
-  WHAT="production program"; ID="$PROD_ID"; PROGRAM_KEY="$KEYS/program.json"; SO="$ROOT/target/deploy/lien.so"; BUFFER_KEY="$KEYS/buffer-production.json"
+  WHAT="production program"; ID="$PROD_ID"; PROGRAM_KEY="$KEYS/program.json"; SO="${LIEN_SO:-$ROOT/target/deploy/lien.so}"; BUFFER_KEY="$KEYS/buffer-production.json"
 fi
 
 DEPLOYER="$(solana-keygen pubkey "$DEPLOYER_KEY")"

@@ -6,6 +6,21 @@ There is no oracle, no margin call and no liquidation. The program never reads a
 
 Program address: `HWU1NJzgh41aU8eqV8VkiEfqYseGNTdPK19jqDq8Ufjf`
 
+## Deployment (Solana mainnet)
+
+| | |
+| --- | --- |
+| Program | `HWU1NJzgh41aU8eqV8VkiEfqYseGNTdPK19jqDq8Ufjf` |
+| Upgrade authority | none, removed after verification |
+| Admin and guardian | `4LNqNFeTHbYAvdvP33HZCieRPGwabBUf2YVHHDfBkKG8` |
+| Fee wallet | `9vcxEUGYRik5ruDSxi3AN7ub8Qxf2W6GsNy8PuWgNk8r` |
+| Lookup table used by transactions | `35p2q899iU2xqTHAdtGmdB4tRh5eohKGMFQPMsB12okZ` |
+| Terms | 1 to 90 days, admin changes wait 24 hours |
+
+Deployed in slot 476321218 from the file the workflow built at commit `fd456fd08319477f0b6ab55ee44620be667e8865`. Its hash, `d77584971e1f9a9733d865a235c6ae80834eac417455329e4e4f8a765718246f`, matches the program on chain, and the match is recorded by an independent verifier at https://verify.osec.io/status/HWU1NJzgh41aU8eqV8VkiEfqYseGNTdPK19jqDq8Ufjf. The upgrade authority was then removed, so the program can no longer be changed by anyone, the deployer included.
+
+`deployments/mainnet.json` holds the same data. `docs/minitest/` holds the report of the test that was run on the live program with real funds right after setup. The paths that need time to pass (a pause, a missed deadline, a timelocked change) were run first on a short-lived copy of the program on mainnet, built from the same code under a second address and closed afterwards.
+
 ## How a loan runs
 
 1. **Request.** The borrower calls `open_request` with the collateral, the amount wanted, the buyback and the term. The collateral moves into a vault that only the program can sign for. An unfunded request can be cancelled at any time with `cancel_request`, which returns the collateral.
@@ -56,7 +71,7 @@ Without Anchor installed, `idl/lien.json` is the interface the client needs: cop
 
 ## Reproducible build
 
-The workflow in `.github/workflows/solana.yml` builds the program in the pinned container of `solana-verify`, prints the hash of the result and runs the tests against that exact file. The file it produces is the one that is deployed, so anyone can rebuild this repository and compare the hash with the program on chain:
+The workflow in `.github/workflows/solana.yml` builds the program in the pinned container of `solana-verify`, prints the hash of the result and runs the tests against that exact file. The file it produced is the one that is deployed, so anyone can rebuild this repository and compare the hash with the program on chain. The build container is chosen by `[workspace.metadata.cli]` in `Cargo.toml`, so run the build from inside `solana/`:
 
 ```
 solana-verify build --library-name lien          # run inside solana/
