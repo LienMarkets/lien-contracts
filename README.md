@@ -1,6 +1,6 @@
 # Lien contracts
 
-Lien is a pawn desk for memecoins. The same contracts run on HyperEVM and on Robinhood Chain, each chain with its own deployment, its own timelock and its own escrow. A borrower locks tokens and names a buyback price and a deadline. A lender funds the loan in the chain's dollar token or its native coin (USDC or HYPE on HyperEVM, USDG or ETH on Robinhood Chain). The borrower repays the buyback by the deadline and takes the tokens back, or the holder of the loan note keeps the tokens.
+Lien is a pawn desk for memecoins. The same contracts run on Elysium, HyperEVM and Robinhood Chain, each chain with its own deployment, its own timelock and its own escrow. A borrower locks tokens and names a buyback price and a deadline. A lender funds the loan in the chain's dollar token or its native coin (USDC or HYPE on Elysium and on HyperEVM, USDG or ETH on Robinhood Chain). The borrower repays the buyback by the deadline and takes the tokens back, or the holder of the loan note keeps the tokens.
 
 There is no oracle, no margin call and no liquidation. The contracts never read a price.
 
@@ -65,7 +65,7 @@ Tokens sent to the desk by mistake are not part of either number and cannot be w
 
 Collateral can be any standard ERC-20 other than the loan asset. The desk checks that the full amount arrives, so tokens that take a cut on transfer are refused. Rebasing tokens are not supported. A broken or malicious collateral token can only affect loans that use it, because every token is accounted for separately.
 
-Loan assets are a dollar token and the wrapped native coin, fixed at deployment: USDC and wrapped HYPE on HyperEVM, USDG and wrapped ETH on Robinhood Chain. The native coin is wrapped on the way in. On the way out the desk tries the native coin when asked and falls back to the wrapped form if the receiver does not take it. In the source the two are named `usdc` and `whype` on every chain.
+Loan assets are a dollar token and the wrapped native coin, fixed at deployment: USDC and wrapped HYPE on Elysium and on HyperEVM, USDG and wrapped ETH on Robinhood Chain. The native coin is wrapped on the way in. On the way out the desk tries the native coin when asked and falls back to the wrapped form if the receiver does not take it. In the source the two are named `usdc` and `whype` on every chain.
 
 Some tokens can be paused or frozen by their issuer, for example the stock tokens on Robinhood Chain. The desk cannot move such a token while its issuer has it paused, so a repayment or a collection that pays it out waits until the issuer lifts the pause.
 
@@ -113,6 +113,19 @@ Deployed at block 52753583. All four are an exact match on Sourcify. `deployment
 The addresses are the same as on HyperEVM because the same deployer sent the same four deployments in the same order. They are separate contracts with separate state: a loan, a note or an admin change on one chain does not exist on the other, and a signed offer names its chain, so it cannot be used on the other one.
 
 Deployed at block 127627636, with USDG as the dollar token and wrapped ETH as the wrapped native coin. All four are an exact match on Sourcify. `deployments/robinhood.json` holds the same data, and `docs/minitest/` holds the report of the mainnet test that was run right after deployment.
+
+## Deployment (Elysium, chain 99901)
+
+| Contract | Address |
+| --- | --- |
+| LienDesk | `0x6D27d50992589056D98acEf39E403Aa09fD95606` |
+| LienNote | `0xE8e47E9362AAF926eA384F88e34aC3F6281Eb586` |
+| LienNoteMarket | `0x11F7369A98538D92bc9659B63D8AE24dC1bA18dC` |
+| TimelockController (24 hour delay) | `0x1ebfE8774fc4B2fBeC8454101a8e5574dF825ae9` |
+
+The addresses are again the same as on the other two chains, for the same reason, and they are again separate contracts with separate state.
+
+Deployed from block 15428072, with Elysium's USDC (`0xb47c4C8F73F009CC0C0d3f92B388d13E293F0B65`) as the dollar token and wrapped HYPE (`0xbA876237B0F021A6c6D852d6c26E107997cC5E81`) as the wrapped native coin. All four are an exact match on Sourcify. `deployments/elysium.json` holds the same data, and `docs/minitest/` holds the report of the mainnet test that was run right after deployment.
 
 ## Known limits
 

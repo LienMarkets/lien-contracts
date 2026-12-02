@@ -11,7 +11,7 @@ This file records what was checked and how, so a reader can repeat it.
   - `escrowed` equals the sum of open requests and live loans, position by position,
   - a note exists exactly while its loan still has something to collect.
 - `test/Fork.t.sol`: full loans with the real USDC, wrapped HYPE, UPUMP, UFART, PENGU and PURR contracts on a HyperEVM fork.
-- `test/ForkVet.t.sol`: every token the site lists, on HyperEVM and on Robinhood Chain, taken through a repaid loan and a forfeited loan on a fork of its chain, with exact balances checked at each step.
+- `test/ForkVet.t.sol`: every token the site lists on Elysium, HyperEVM and Robinhood Chain, taken through a repaid loan and a forfeited loan on a fork of its chain, with exact balances checked at each step.
 - A mainnet test on each chain right after deployment, with small real amounts. The reports are in `docs/minitest/`.
 
 ## Properties the tests pin down
@@ -40,6 +40,6 @@ No high or medium finding that survives review. The reported items and why each 
 
 ## Trust that remains
 
-- The loan assets (USDC and wrapped HYPE on HyperEVM, USDG and wrapped ETH on Robinhood Chain) and any collateral token are other people's contracts. A token whose issuer can pause or freeze it, such as a stock token, cannot be moved by the desk while it is paused. A collateral token that misbehaves can harm the loans that use it and nothing else.
-- The chains themselves (HyperEVM, Robinhood Chain), and for Unit, LayerZero and other bridged tokens the bridges behind them.
+- The loan assets (USDC and wrapped HYPE on Elysium and on HyperEVM, USDG and wrapped ETH on Robinhood Chain) and any collateral token are other people's contracts. A token whose issuer can pause or freeze it, such as a stock token, cannot be moved by the desk while it is paused. A collateral token that misbehaves can harm the loans that use it and nothing else.
+- The chains themselves (Elysium, HyperEVM, Robinhood Chain), and for Unit, LayerZero and other bridged tokens the bridges behind them. On Elysium that includes its own bridge from HyperEVM, whose owner can upgrade the tokens it brought over (USDC, kHYPE, KNTQ).
 - The timelock owner can change the fee wallet, the waiver token and the guardian after the delay. None of these reaches escrow.
